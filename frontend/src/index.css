@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary:   #050812;
+  --bg-card:      rgba(255,255,255,0.028);
+  --bg-card-hi:   rgba(255,255,255,0.05);
+  --border:       rgba(255,255,255,0.07);
+  --border-hi:    rgba(255,255,255,0.14);
+  --text-muted:   rgba(255,255,255,0.35);
+  --col-safe:     #22d3a5;
+  --col-warn:     #f59e0b;
+  --col-crit:     #ef4444;
+  --col-temp:     #f472b6;
+  --col-ext:      #60a5fa;
+  --col-z:        #a78bfa;
+  --col-risk:     #fb923c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-primary);
+  color: #fff;
+  font-family: 'Space Mono', 'Fira Code', 'Courier New', monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+/* Custom animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px currentColor; }
+  50%       { box-shadow: 0 0 22px currentColor, 0 0 40px currentColor; }
+}
+@keyframes slide-in-row {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scan-line {
+  0%   { top: 0%; }
+  100% { top: 100%; }
+}
+@keyframes number-tick {
+  0%   { opacity: 0.4; transform: scale(0.97); }
+  100% { opacity: 1;   transform: scale(1); }
+}
+
+.animate-pulse-glow   { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-slide-in-row { animation: slide-in-row 0.25s ease-out; }
+.animate-fade-up      { animation: fade-up 0.4s ease-out both; }
+.animate-number-tick  { animation: number-tick 0.15s ease-out; }
+
+/* Grid scan effect on charts */
+.chart-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 20px;
+}
+
+/* Glow utilities */
+.glow-red    { box-shadow: 0 0 20px rgba(239,68,68,0.25),  inset 0 0 20px rgba(239,68,68,0.04); }
+.glow-yellow { box-shadow: 0 0 20px rgba(245,158,11,0.2),  inset 0 0 20px rgba(245,158,11,0.04); }
+.glow-green  { box-shadow: 0 0 20px rgba(34,211,165,0.15), inset 0 0 20px rgba(34,211,165,0.03); }
