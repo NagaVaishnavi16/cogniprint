@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 // ─── Config ────────────────────────────────────────────────────────────────
-const API            = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API            = "https://redesigned-space-waffle-v6g95w74vjvvhpjj7-8000.app.github.dev";
 const MAX_CHART_PTS  = 150;
 const MAX_ANOMALIES  = 100;
 
@@ -280,29 +280,50 @@ export default function App() {
     setChart({tempDev:[],extDev:[],zDev:[],risk:[],corrRisk:[],nozzleActual:[],extActual:[],timestamps:[],aidxTemp:[],aidxExt:[],aidxZ:[]});
     setAnomalies([]); setLatest(null); setStats(null); setTickCount(0);
     try {
-      const res=await fetch(`${API}/api/simulate/start`,{method:"POST"});
-      if(!res.ok) throw new Error(`HTTP ${res.status}`);
-      const d=await res.json(); setSessionId(d.session_id);
-    } catch(e) { setErrMsg(`Cannot reach backend at ${API}. Is Docker running?`); return; }
-    if(esRef.current) esRef.current.close();
-    const es=new EventSource(`${API}/api/simulate/stream?batch=3`);
-    esRef.current=es;
-    es.onmessage=e=>{
-      try{
-        const p=JSON.parse(e.data);
-        if(p.done){setRunning(false);es.close();return;}
-        if(p.error){setErrMsg(p.error);es.close();setRunning(false);return;}
-        ingestRows(p.rows||[]);
-        if(p.stats) setStats(p.stats);
-      }catch(_){}
+      const res = await fetch(`${API}/api/simulate/start?minutes=1440`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        console.error("Backend error:", res.status, text);
+        setErrMsg(`Backend responded with error ${res.status}. Check console.`);
+        return;
+      }
+      const d = await res.json();
+      setSessionId(d.session_id);
+    } catch(e) {
+      console.error("Fetch failed:", e);
+      setErrMsg(`Cannot reach backend at ${API}. Check network/CORS.`);
+      return;
+    }
+    if (esRef.current) esRef.current.close();
+    const es = new EventSource(`${API}/api/simulate/stream?batch=3`);
+    esRef.current = es;
+    es.onmessage = e => {
+      try {
+        const p = JSON.parse(e.data);
+        if (p.done) { setRunning(false); es.close(); return; }
+        if (p.error) { setErrMsg(p.error); es.close(); setRunning(false); return; }
+        ingestRows(p.rows || []);
+        if (p.stats) setStats(p.stats);
+      } catch(_) {}
     };
-    es.onerror=()=>{setRunning(false);es.close();};
+    es.onerror = () => {
+      console.error("SSE stream failed");
+      setErrMsg("Stream connection failed. Check backend is running.");
+      setRunning(false);
+      es.close();
+    };
     setRunning(true);
   };
 
   const stopSim = () => {
-    esRef.current?.close(); esRef.current=null;
-    fetch(`${API}/api/simulate/stop`,{method:"POST"}).catch(()=>{});
+    esRef.current?.close(); esRef.current = null;
+    fetch(`${API}/api/simulate/stop`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    }).catch(e => console.error("Stop failed:", e));
     setRunning(false);
   };
 
